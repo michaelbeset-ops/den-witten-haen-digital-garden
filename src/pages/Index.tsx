@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Star } from "lucide-react";
@@ -38,7 +39,9 @@ const facts = [
   { title: "Sociaal betrokken", desc: "Een inclusieve werkplek, onderdeel van Philadelphia" },
 ];
 
-const Index = () => (
+const Index = () => {
+  const [verhaalOpen, setVerhaalOpen] = useState(false);
+  return (
   <main>
     {/* Hero */}
     <section className="hero-screen relative flex items-center justify-center overflow-hidden">
@@ -145,13 +148,13 @@ const Index = () => (
                 Een plek met karakter wordt gemaakt door de mensen die er werken. Bij Den Witten
                 Haen begint dat bij ons team.
               </p>
-              <p>
+              <p className="hidden md:block">
                 Iedereen brengt zijn eigen talent, persoonlijkheid en verhaal mee. De één voelt
                 zich thuis in de keuken, de ander geniet van het contact met onze gasten. Samen
                 zorgen we voor iets bijzonders: niet alleen een lekkere lunch of goede koffie,
                 maar vooral een warm welkom.
               </p>
-              <p>
+              <p className="hidden md:block">
                 We geven elkaar de ruimte om te ontdekken, te leren en te groeien. Door samen te
                 werken en elkaar te versterken, ontstaat de bijzondere sfeer die u bij Den Witten
                 Haen voelt.
@@ -181,16 +184,16 @@ const Index = () => (
               bijzondere lunchroom in een monumentaal pand, waar geschiedenis, gastvrijheid
               en ontmoeting samenkomen.
             </p>
-            <p>
+            <p className={verhaalOpen ? "" : "hidden md:block"}>
               Achter de deuren ligt een plek die je misschien niet direct verwacht: een
               verborgen stadstuin, omringd door groen en rust, met als bijzonder middelpunt de
               oudste beuk van Dordrecht. Een plek waar je kunt genieten en je welkom bent.
             </p>
-            <p>
+            <p className={verhaalOpen ? "" : "hidden md:block"}>
               Wij geloven dat gastvrijheid meer is dan een goede kop koffie of een lekkere
               lunch. Het zit in de kleine dingen.
             </p>
-            <p>
+            <p className={verhaalOpen ? "" : "hidden md:block"}>
               Den Witten Haen is onderdeel van Philadelphia. Vanuit die gedachte bouwen we
               samen aan een plek waar iedereen kan meedoen, zich kan ontwikkelen en van
               betekenis is.
@@ -202,6 +205,15 @@ const Index = () => (
               Welkom bij Den Witten Haen.
             </p>
           </div>
+          {!verhaalOpen && (
+            <button
+              type="button"
+              onClick={() => setVerhaalOpen(true)}
+              className="md:hidden mt-4 text-sm font-sans font-medium text-primary underline underline-offset-4"
+            >
+              Lees ons hele verhaal
+            </button>
+          )}
         </div>
         <div className="rounded-lg overflow-hidden shadow-lg">
           <img
@@ -241,6 +253,7 @@ const Index = () => (
       </div>
     </section>
   </main>
-);
+  );
+};
 
 export default Index;
