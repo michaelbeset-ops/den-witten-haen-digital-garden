@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ArrowRight, Phone, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const leftLinks = [
@@ -83,6 +83,14 @@ const Navbar = () => {
     };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Escape sluit het menu.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   // Sluit het mobiele menu bij navigatie (ook via browser terug/vooruit).
   useEffect(() => {
     setOpen(false);
@@ -100,10 +108,10 @@ const Navbar = () => {
         ? "bg-background/95 backdrop-blur-sm border-b border-border shadow-sm"
         : "bg-transparent border-b border-transparent"
     }`}>
-      <div className="container mx-auto px-4 h-20 md:h-24 flex items-center justify-between md:justify-center relative">
+      <div className="container mx-auto px-4 h-20 lg:h-24 flex items-center justify-between lg:justify-center relative">
 
         {/* Desktop: left links */}
-        <div className="hidden md:flex items-center gap-5 absolute left-4 lg:left-8">
+        <div className="hidden lg:flex items-center gap-5 absolute left-4 lg:left-8">
           {leftLinks.map((link) => (
             <Link
               key={link.to}
@@ -124,7 +132,7 @@ const Navbar = () => {
         <Link
           to="/"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className={`font-serif text-lg min-[375px]:text-xl sm:text-2xl md:text-4xl font-bold tracking-wide text-center whitespace-nowrap transition-colors ${
+          className={`font-serif text-lg min-[375px]:text-xl sm:text-2xl lg:text-4xl font-bold tracking-wide text-center whitespace-nowrap transition-colors ${
             solid ? "text-foreground" : "text-primary-foreground"
           }`}
         >
@@ -132,7 +140,7 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop: right links */}
-        <div className="hidden md:flex items-center gap-5 absolute right-4 lg:right-8">
+        <div className="hidden lg:flex items-center gap-5 absolute right-4 lg:right-8">
           {rightLinks.map((link) => (
             <Link
               key={link.to}
@@ -150,15 +158,15 @@ const Navbar = () => {
         </div>
 
         {/* Mobile: reserve + hamburger */}
-        <div className="flex shrink-0 items-center gap-1 min-[375px]:gap-2 md:hidden">
+        <div className="flex shrink-0 items-center gap-1 min-[375px]:gap-2 lg:hidden">
           <Link to="/reserveren">
-            <Button size="sm" variant={solid ? "hero" : "heroOutline"} className={!solid ? "border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-foreground" : ""}>
+            <Button size="sm" variant={solid ? "hero" : "heroOutline"} className={`px-2.5 text-[13px] min-[375px]:px-3 min-[375px]:text-sm ${!solid ? "border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-foreground" : ""}`}>
               Reserveren
             </Button>
           </Link>
           <button
             onClick={() => setOpen(!open)}
-            className={`p-2 -mr-2 transition-colors ${solid ? "text-foreground" : "text-primary-foreground"}`}
+            className={`p-2 -mr-1 min-[375px]:-mr-2 transition-colors ${solid ? "text-foreground" : "text-primary-foreground"}`}
             aria-label={open ? "Menu sluiten" : "Menu openen"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -170,34 +178,78 @@ const Navbar = () => {
 
     </nav>
 
-      {/* Mobiel menu, buiten <nav> gerenderd: de backdrop-blur van de balk maakt
-          anders een containing block, waardoor dit vaste paneel in de balk wordt
-          opgesloten en niet zichtbaar is. */}
-      {open && (
-        <div
-          id="mobile-menu"
-          className="md:hidden fixed inset-x-0 top-20 bottom-0 z-[55] bg-background border-t border-border flex flex-col overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200"
-        >
-          <nav className="flex-1 flex flex-col justify-center px-6 py-6">
-            {allLinks.map((link) => (
+      {/* Uitklapmenu voor mobiel en tablet: schermvullend en donker, met grote
+          links en onderin reserveren, bellen en route. Buiten <nav> gerenderd:
+          de backdrop-blur van de balk maakt anders een containing block,
+          waardoor dit vaste paneel in de balk wordt opgesloten. Het blijft
+          altijd in de pagina staan, zodat het zacht kan in- en uitfaden. */}
+      <div
+        id="mobile-menu"
+        className={`drawer lg:hidden${open ? " open" : ""}`}
+        aria-hidden={!open}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+      >
+        <div className="drawer-top">
+          <Link
+            to="/"
+            tabIndex={open ? 0 : -1}
+            onClick={() => { setOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            className="font-serif text-xl min-[375px]:text-2xl font-bold tracking-wide whitespace-nowrap"
+          >
+            Den Witten Haen
+          </Link>
+          <button
+            onClick={() => setOpen(false)}
+            className="drawer-close"
+            aria-label="Menu sluiten"
+            tabIndex={open ? 0 : -1}
+          >
+            <X size={20} strokeWidth={1.6} />
+          </button>
+        </div>
+
+        <nav className="drawer-nav" aria-label="Menu">
+          {allLinks.map((link, i) => {
+            const active = !link.to.includes("#") && location.pathname === link.to;
+            return (
               <Link
                 key={link.to}
                 to={link.to}
+                style={{ "--i": i } as React.CSSProperties}
+                tabIndex={open ? 0 : -1}
+                aria-current={active ? "page" : undefined}
                 onClick={() => handleNavClick(link.to)}
-                className="py-3.5 font-serif text-2xl text-foreground border-b border-border last:border-0 transition-colors hover:text-primary"
+                className={`drawer-link${active ? " active" : ""}`}
               >
-                {link.label}
+                <span>{link.label}</span>
+                <ArrowRight className="arr" size={18} strokeWidth={1.4} aria-hidden="true" />
               </Link>
-            ))}
-          </nav>
-          <div className="px-6 pb-8 pt-4 border-t border-border">
-            <p className="font-sans text-sm text-muted-foreground leading-relaxed">
-              Groenmarkt 19-B, 3311 BD Dordrecht<br />
-              <a href="tel:0786112050" className="hover:text-foreground">078 611 20 50</a>
-            </p>
+            );
+          })}
+        </nav>
+
+        <div className="drawer-bottom" style={{ "--i": allLinks.length } as React.CSSProperties}>
+          <Link to="/reserveren" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="drawer-cta">
+            Reserveer een tafel <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
+          </Link>
+          <div className="drawer-quick">
+            <a href="tel:0786112050" tabIndex={open ? 0 : -1}>
+              <Phone size={15} strokeWidth={1.6} aria-hidden="true" /> Bellen
+            </a>
+            <a
+              href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Den Witten Haen, Groenmarkt 19-B, 3311 BD Dordrecht")}
+              target="_blank"
+              rel="noopener"
+              tabIndex={open ? 0 : -1}
+            >
+              <MapPin size={15} strokeWidth={1.6} aria-hidden="true" /> Route
+            </a>
           </div>
+          <p className="drawer-foot">Groenmarkt 19-B · 3311 BD Dordrecht · 078 611 20 50</p>
         </div>
-      )}
+      </div>
     </>
   );
 };
