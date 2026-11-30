@@ -124,7 +124,7 @@ const Navbar = () => {
         <Link
           to="/"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className={`font-serif text-xl sm:text-2xl md:text-4xl font-bold tracking-wide text-center whitespace-nowrap transition-colors ${
+          className={`font-serif text-lg min-[375px]:text-xl sm:text-2xl md:text-4xl font-bold tracking-wide text-center whitespace-nowrap transition-colors ${
             solid ? "text-foreground" : "text-primary-foreground"
           }`}
         >
@@ -150,7 +150,7 @@ const Navbar = () => {
         </div>
 
         {/* Mobile: reserve + hamburger */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex shrink-0 items-center gap-1 min-[375px]:gap-2 md:hidden">
           <Link to="/reserveren">
             <Button size="sm" variant={solid ? "hero" : "heroOutline"} className={!solid ? "border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-foreground" : ""}>
               Reserveren
@@ -158,7 +158,7 @@ const Navbar = () => {
           </Link>
           <button
             onClick={() => setOpen(!open)}
-            className={`p-2 transition-colors ${solid ? "text-foreground" : "text-primary-foreground"}`}
+            className={`p-2 -mr-2 transition-colors ${solid ? "text-foreground" : "text-primary-foreground"}`}
             aria-label={open ? "Menu sluiten" : "Menu openen"}
             aria-expanded={open}
             aria-controls="mobile-menu"

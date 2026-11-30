@@ -392,7 +392,7 @@ const ReservationForm = ({ variant = 'page', onClose }: Props) => {
 
       {/* Datum en aantal personen */}
       <div className="grid grid-cols-2 gap-3">
-        <div>
+        <div className="min-w-0">
           <Label htmlFor={fid('date')}>Datum *</Label>
           <div className="relative">
             <Input
