@@ -51,7 +51,7 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply text-foreground antialiased;
     font-family: 'Inter', sans-serif;
   }
 
@@ -63,16 +63,24 @@
     scroll-behavior: smooth;
   }
 
-  /* Als je in Safari op iOS voorbij de boven- of onderkant sleept, toont de
-     browser de achtergrond van het canvas. Met de lichte paginakleur gaf dat
-     een lelijke lichte balk boven de donkere hero en onder de donkere
-     voettekst. Het canvas krijgt daarom de donkere huiskleur; <body> houdt
-     gewoon de lichte achtergrond, dus de pagina zelf verandert niet. */
-  html {
+  /* Als je op een telefoon voorbij de boven- of onderkant sleept, toont de
+     browser de achtergrond buiten de pagina. Met de lichte paginakleur gaf dat
+     een witte balk boven de donkere hero en onder de donkere voettekst.
+     Safari op iOS kijkt daarvoor naar <body>, niet alleen naar <html>. Daarom
+     krijgen <html> en <body> allebei de donkere huiskleur en draagt #root
+     (de eigenlijke pagina) de lichte achtergrond. Zo verandert er binnen de
+     pagina niets, maar is het gebied erboven en eronder donker. */
+  html,
+  body {
     background-color: hsl(var(--foreground));
   }
 
   body {
+    min-height: 100vh;
+  }
+
+  #root {
+    background-color: hsl(var(--background));
     min-height: 100vh;
   }
 }
@@ -134,5 +142,61 @@
 @supports (-webkit-touch-callout: none) {
   .date-placeholder-ios {
     display: block;
+  }
+}
+
+/* Een ingevuld datumveld werd op iOS groter dan de andere velden. Safari geeft
+   de datumtekst ("30 nov. 2026") eigen marges en een minimale breedte, waardoor
+   het veld hoger werd en in de twee kolommen naast "Personen" breder dan zijn
+   kolom. Hier krijgt het dezelfde maat als de andere invoervelden. */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.5rem;
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+  min-height: 1.5rem;
+  line-height: 1.5rem;
+}
+
+input[type="date"]::-webkit-datetime-edit {
+  padding: 0;
+}
+
+/* Mobiel: de pagina mag niet zijwaarts schuiven of per ongeluk inzoomen.
+   - overflow-x: clip snijdt alles af wat buiten de schermbreedte steekt, zonder
+     dat fixed of sticky elementen breken (anders dan overflow: hidden).
+   - overscroll-behavior-x: none voorkomt dat de pagina zijwaarts meeveert
+     wanneer je een horizontale rij (specialiteiten, reviews) tot het eind veegt.
+   - touch-action: manipulation haalt de dubbeltik-zoom weg en maakt tikken
+     sneller. Knijpzoomen blijft werken: dat hebben slechtzienden nodig.
+   Formuliervelden hebben op mobiel minimaal 16px tekst, anders zoomt iOS
+   automatisch in zodra je erin tikt. */
+html,
+body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.edge-scroll {
+  overscroll-behavior-x: contain;
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
