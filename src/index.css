@@ -51,7 +51,7 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply text-foreground antialiased;
     font-family: 'Inter', sans-serif;
   }
 
@@ -61,5 +61,351 @@
 
   html {
     scroll-behavior: smooth;
+  }
+
+  /* Als je op een telefoon voorbij de boven- of onderkant sleept, toont de
+     browser de achtergrond buiten de pagina. Met de lichte paginakleur gaf dat
+     een witte balk boven de donkere hero en onder de donkere voettekst.
+     Safari op iOS kijkt daarvoor naar <body>, niet alleen naar <html>. Daarom
+     krijgen <html> en <body> allebei de donkere huiskleur en draagt #root
+     (de eigenlijke pagina) de lichte achtergrond. Zo verandert er binnen de
+     pagina niets, maar is het gebied erboven en eronder donker. */
+  html,
+  body {
+    background-color: hsl(var(--foreground));
+  }
+
+  body {
+    min-height: 100vh;
+  }
+
+  #root {
+    background-color: hsl(var(--background));
+    min-height: 100vh;
+  }
+}
+
+/* Hero precies zo hoog als het scherm. 100vh telt op mobiel de adresbalk mee,
+   waardoor de onderkant wegvalt; 100svh is de hoogte die daadwerkelijk
+   zichtbaar is. Oudere browsers die svh niet kennen, houden de vh-regel. */
+.hero-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Uitsnede van de herofoto. De foto staat rechtop, dus op een breed scherm
+   valt er veel weg. Op mobiel schuiven we naar rechts en op desktop iets
+   omhoog, zodat de gedekte tafels en de zaal in beeld komen in plaats van
+   alleen de bloemen op de voorgrond. */
+.hero-crop {
+  object-position: 72% 50%;
+}
+@media (min-width: 768px) {
+  .hero-crop {
+    object-position: 50% 35%;
+  }
+}
+
+/* Zijmarge die precies uitlijnt met "container mx-auto px-4 max-w-5xl".
+   De doorschuifbare rijen lopen zelf van rand tot rand, zodat kaarten netjes
+   in en uit beeld schuiven, maar de eerste kaart begint op dezelfde lijn als
+   de kop erboven. */
+.edge-pad {
+  padding-left: max(1rem, calc((100% - 64rem) / 2 + 1rem));
+  padding-right: max(1rem, calc((100% - 64rem) / 2 + 1rem));
+}
+
+/* Zonder deze regel trekt scroll-snap de eerste kaart tegen de linkerrand en
+   verdwijnt de marge hierboven. Met scroll-padding klikt de kaart vast op
+   dezelfde lijn als de kop. */
+.edge-scroll {
+  scroll-padding-left: max(1rem, calc((100% - 64rem) / 2 + 1rem));
+}
+
+/* Horizontaal scrollbare rijen zonder zichtbare scrollbalk. */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* iOS Safari (and other iOS browsers, which all use WebKit) render an empty
+   <input type="date"> with no visible placeholder text, unlike Chromium/Firefox.
+   This overlay fills that gap; @supports scopes it to iOS only so it doesn't
+   double up with the native placeholder shown elsewhere. */
+.date-placeholder-ios {
+  display: none;
+}
+
+@supports (-webkit-touch-callout: none) {
+  .date-placeholder-ios {
+    display: block;
+  }
+}
+
+/* Een ingevuld datumveld werd op iOS groter dan de andere velden. Safari geeft
+   de datumtekst ("30 nov. 2026") eigen marges en een minimale breedte, waardoor
+   het veld hoger werd en in de twee kolommen naast "Personen" breder dan zijn
+   kolom. Hier krijgt het dezelfde maat als de andere invoervelden. */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.5rem;
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+  min-height: 1.5rem;
+  line-height: 1.5rem;
+}
+
+input[type="date"]::-webkit-datetime-edit {
+  padding: 0;
+}
+
+/* Mobiel: de pagina mag niet zijwaarts schuiven of per ongeluk inzoomen.
+   - overflow-x: clip snijdt alles af wat buiten de schermbreedte steekt, zonder
+     dat fixed of sticky elementen breken (anders dan overflow: hidden).
+   - overscroll-behavior-x: none voorkomt dat de pagina zijwaarts meeveert
+     wanneer je een horizontale rij (specialiteiten, reviews) tot het eind veegt.
+   - touch-action: manipulation haalt de dubbeltik-zoom weg en maakt tikken
+     sneller. Knijpzoomen blijft werken: dat hebben slechtzienden nodig.
+   Formuliervelden hebben op mobiel minimaal 16px tekst, anders zoomt iOS
+   automatisch in zodra je erin tikt. */
+html,
+body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.edge-scroll {
+  overscroll-behavior-x: contain;
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* ---------- Uitklapmenu (mobiel en tablet, tot 1024px) ----------
+   Zelfde opzet als bij Zus&Zo: schermvullend en donker, met een zachte gloed
+   rechtsboven, grote links die na elkaar invliegen en onderin reserveren,
+   bellen en route. In @layer components, zodat lg:hidden het op desktop
+   gewoon verbergt. */
+@layer components {
+  .drawer {
+    --drawer-ink: 36 33% 95%;
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    background: hsl(var(--foreground));
+    color: hsl(var(--drawer-ink));
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.32s cubic-bezier(0.22, 0.7, 0.18, 1), visibility 0s linear 0.32s;
+  }
+  .drawer.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.32s cubic-bezier(0.22, 0.7, 0.18, 1), visibility 0s;
+  }
+  /* Zachte salie-groene gloed rechtsboven, geeft diepte. */
+  .drawer::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    right: -40%;
+    width: 90%;
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, hsl(var(--primary) / 0.45), transparent);
+    pointer-events: none;
+  }
+  .drawer-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 5rem;
+    padding: max(14px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 14px max(24px, env(safe-area-inset-left));
+  }
+  .drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: inherit;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .drawer-close:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.12); }
+  .drawer-nav {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 20px max(24px, env(safe-area-inset-right)) 8px max(24px, env(safe-area-inset-left));
+  }
+  .drawer-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: hsl(var(--drawer-ink));
+    border-bottom: 1px solid hsl(var(--drawer-ink) / 0.1);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.4s cubic-bezier(0.22, 0.7, 0.18, 1), transform 0.5s cubic-bezier(0.22, 0.7, 0.18, 1), color 0.2s;
+  }
+  .drawer-link:first-child { border-top: 1px solid hsl(var(--drawer-ink) / 0.1); }
+  .drawer-link .arr { flex-shrink: 0; opacity: 0.45; transition: transform 0.25s, opacity 0.2s; }
+  .drawer-link:hover .arr,
+  .drawer-link:active .arr { transform: translateX(4px); opacity: 1; }
+  .drawer-link.active { color: hsl(130 30% 72%); }
+  .drawer-link.active span::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 10px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: middle;
+    transform: translateY(-2px);
+  }
+  .drawer-bottom {
+    position: relative;
+    margin-top: auto;
+    padding: 20px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.4s cubic-bezier(0.22, 0.7, 0.18, 1), transform 0.5s cubic-bezier(0.22, 0.7, 0.18, 1);
+  }
+  .drawer.open .drawer-link,
+  .drawer.open .drawer-bottom {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(0.06s + var(--i, 0) * 0.045s);
+  }
+  .drawer-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 999px;
+    background: hsl(var(--drawer-ink));
+    color: hsl(var(--foreground));
+    font-weight: 600;
+    font-size: 15px;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .drawer-cta:active { transform: scale(0.98); }
+  .drawer-quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .drawer-quick a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 10px;
+    border-radius: 999px;
+    border: 1px solid hsl(var(--drawer-ink) / 0.22);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .drawer-quick a:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.06); }
+  .drawer-foot {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: hsl(var(--drawer-ink) / 0.55);
+  }
+  /* Tablet: niet over de hele breedte uitrekken. */
+  @media (min-width: 600px) {
+    .drawer-top,
+    .drawer-nav,
+    .drawer-bottom {
+      width: 100%;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .drawer-link { font-size: 30px; }
+  }
+  /* Liggende telefoon: links in twee kolommen en de knoppen ernaast, zodat
+     alles in één scherm past. */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .drawer {
+      display: grid;
+      grid-template-columns: 1fr minmax(240px, 0.8fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 24px;
+    }
+    .drawer-top { grid-column: 1 / -1; min-height: 0; padding-bottom: 4px; }
+    .drawer-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 24px;
+      align-content: start;
+      max-width: none;
+      margin: 0;
+      padding-top: 4px;
+      padding-right: 0;
+    }
+    .drawer-link { font-size: 20px; padding: 10px 0; }
+    .drawer-link:nth-child(2) { border-top: 1px solid hsl(var(--drawer-ink) / 0.1); }
+    .drawer-bottom {
+      max-width: none;
+      margin: 0;
+      padding-top: 4px;
+      padding-left: 0;
+      align-self: start;
+    }
+    .drawer-foot { margin-top: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer.open,
+    .drawer-link,
+    .drawer-bottom { transition: none; transform: none; }
   }
 }
